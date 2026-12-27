@@ -1,16 +1,14 @@
 # laravel-query-budget
 
-> Sets a database query budget per Laravel request, detects repeated queries and reports or fails when a route goes over its limit Composer package `trysac/u532-laravel-query-budget`, namespace `Trysac\LaravelQueryBudget`, MIT
-> licensed, PHP >= 8.4, standard library only.
+> Sets a database query budget per Laravel request, detects repeated queries and reports or fails when a route goes over its limit. Composer package `trysac/u532-laravel-query-budget`, namespace `Trysac\LaravelQueryBudget`, MIT licensed, PHP >= 8.4, Laravel 13.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [README](README.md): problem, install, usage example, public API
 - [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Security](docs/SECURITY.md): threat model and limits
 - [Testing](docs/TESTING.md): how to run and extend the tests
 
 ## Optional
 
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope and out of scope
