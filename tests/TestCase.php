@@ -20,7 +20,8 @@ use Trysac\LaravelQueryBudget\QueryBudgetServiceProvider;
  * Testbench and an in-memory `sqlite` database: service provider discovery, published configuration,
  * middleware alias and event". Real sqlite statements are run with DB::select in the /four and /three
  * routes and in QueryBudgetTest::testServiceProviderIntegration. The provider is registered explicitly
- * in getPackageProviders(); no automatic discovery is tested (composer.json has no extra.laravel block).
+ * in getPackageProviders() here; automatic discovery from composer.json extra.laravel is tested in
+ * PackageDiscoveryTest.
  *
  * @internal
  */

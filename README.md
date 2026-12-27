@@ -13,7 +13,7 @@ composer config repositories.query-budget vcs https://github.com/Trysac/u532-lar
 composer require trysac/u532-laravel-query-budget:dev-main
 ```
 
-Register `Trysac\LaravelQueryBudget\QueryBudgetServiceProvider` in `bootstrap/providers.php`. Publish the configuration with `php artisan vendor:publish --tag=query-budget-config`.
+The service provider `Trysac\LaravelQueryBudget\QueryBudgetServiceProvider` is discovered automatically by Laravel from `extra.laravel.providers` in `composer.json`; no manual registration is needed. Publish the configuration with `php artisan vendor:publish --tag=query-budget-config`.
 
 Requires PHP 8.4 or later and Laravel 13.
 
