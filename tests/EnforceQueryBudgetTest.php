@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Trysac\LaravelQueryBudget\Tests;
 
 use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use Trysac\LaravelQueryBudget\InvalidQueryBudgetException;
 use Trysac\LaravelQueryBudget\QueryBudgetExceededException;
@@ -171,6 +172,42 @@ final class EnforceQueryBudgetTest extends TestCase
         $this->withoutExceptionHandling();
         $this->expectException(InvalidQueryBudgetException::class);
         $this->get('/four');
+    }
+
+    public function testNumericStringsFromTheEnvironmentAreApplied(): void
+    {
+        $this->capture();
+        config()->set('query-budget.mode', 'header');
+        config()->set('query-budget.max_time_ms', '100');
+        config()->set('query-budget.default_limit', '1');
+        $this->get('/slow-default')->assertOk();
+        $this->get('/default')->assertOk();
+        self::assertCount(2, $this->dispatched);
+        self::assertSame(100, $this->dispatched[0]->maxTimeMs);
+        self::assertSame(1, $this->dispatched[1]->limit);
+    }
+
+    #[DataProvider('invalidConfiguration')]
+    public function testInvalidConfigurationIsRejected(string $key, mixed $value): void
+    {
+        config()->set('query-budget.' . $key, $value);
+        $this->withoutExceptionHandling();
+        $this->expectException(InvalidQueryBudgetException::class);
+        $this->expectExceptionMessage('query-budget.' . $key);
+        $this->get('/default');
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function invalidConfiguration(): iterable
+    {
+        yield 'text limit' => ['default_limit', 'many'];
+        yield 'missing limit' => ['default_limit', null];
+        yield 'negative limit' => ['default_limit', -1];
+        yield 'fractional time' => ['max_time_ms', 1.5];
+        yield 'time too long' => ['max_time_ms', '1234567890'];
+        yield 'text threshold' => ['repeat_threshold', 'often'];
     }
 
     public function testDisabledConfigurationPassesThrough(): void

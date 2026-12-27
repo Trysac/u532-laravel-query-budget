@@ -41,7 +41,7 @@ final class EnforceQueryBudget
      * @param \Closure(Request): Response $next the next layer
      * @param string ...$parameters optional count limit, then optional time limit in ms
      *
-     * @throws InvalidQueryBudgetException for an invalid parameter or mode
+     * @throws InvalidQueryBudgetException for an invalid parameter, mode or configuration value
      * @throws QueryBudgetExceededException in `throw` mode when the request is over budget
      */
     public function handle(Request $request, \Closure $next, string ...$parameters): Response
@@ -56,6 +56,8 @@ final class EnforceQueryBudget
         }
         $limit = isset($parameters[0]) ? $this->parse($parameters[0], 'limit') : $this->intConfig('default_limit', 50);
         $maxTime = isset($parameters[1]) ? $this->parse($parameters[1], 'time') : $this->nullableIntConfig('max_time_ms');
+
+        $threshold = $this->intConfig('repeat_threshold', 5);
 
         $this->budget->reset();
         $response = $next($request);
@@ -76,7 +78,7 @@ final class EnforceQueryBudget
             return $response;
         }
 
-        $groups = $this->budget->groups($this->intConfig('repeat_threshold', 5));
+        $groups = $this->budget->groups($threshold);
         $event = new QueryBudgetExceeded($limit, $count, $this->routeName($request), $time, $maxTime, $reasons, $groups);
         $this->events->dispatch($event);
         if ('throw' === $mode) {
@@ -110,16 +112,29 @@ final class EnforceQueryBudget
 
     private function intConfig(string $key, int $default): int
     {
-        $value = $this->config->get('query-budget.' . $key, $default);
-
-        return is_int($value) ? $value : $default;
+        return $this->configured($key, $this->config->get('query-budget.' . $key, $default));
     }
 
     private function nullableIntConfig(string $key): ?int
     {
         $value = $this->config->get('query-budget.' . $key);
 
-        return is_int($value) ? $value : null;
+        return null === $value ? null : $this->configured($key, $value);
+    }
+
+    /**
+     * Reads a non-negative integer. A string of digits is accepted because `env()` returns strings.
+     */
+    private function configured(string $key, mixed $value): int
+    {
+        if (is_int($value) && $value >= 0) {
+            return $value;
+        }
+        if (is_string($value) && ctype_digit($value) && strlen($value) <= 9) {
+            return (int) $value;
+        }
+
+        throw new InvalidQueryBudgetException(sprintf('query-budget.%s must be a non-negative integer', $key));
     }
 
     private function routeName(Request $request): string

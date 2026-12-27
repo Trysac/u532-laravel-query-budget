@@ -2,7 +2,7 @@
 
 Sets a database query budget per Laravel request, detects repeated queries and reports or fails when a route goes over its limit.
 
-A page that made 8 queries makes 200 after a small change, and nobody sees it until production is slow. This package counts the queries of each request, compares them with the budget of the route and says which statement repeats.
+A page that made 8 queries makes 200 after a small change, and nobody sees it until production is slow. This package counts the queries of each request to a route that uses its middleware, compares them with the budget of the route and says which statement repeats.
 
 ## Install
 
@@ -43,6 +43,8 @@ Configuration (`config/query-budget.php`):
 | `default_limit` | `50` | Count limit when the middleware has no parameter. |
 | `max_time_ms` | `null` | Total query time limit in milliseconds; `null` means no time limit. |
 | `repeat_threshold` | `5` | A statement run at least this many times is marked as repeated. |
+
+`default_limit`, `max_time_ms` and `repeat_threshold` take a non-negative integer or a string of digits, as `env()` returns. Any other value throws `InvalidQueryBudgetException` on the next measured request.
 
 A request over its count or time limit dispatches one `QueryBudgetExceeded` event. Statements are grouped by their SQL with placeholders; bindings are never stored, logged, dispatched or sent in a header. At most 1000 distinct statements are kept, and each is stored up to 500 characters.
 
