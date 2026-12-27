@@ -31,6 +31,13 @@
             "Trysac\\LaravelQueryBudget\\Tests\\": "tests/"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Trysac\\LaravelQueryBudget\\QueryBudgetServiceProvider"
+            ]
+        }
+    },
     "config": {
         "allow-plugins": false,
         "platform": {
