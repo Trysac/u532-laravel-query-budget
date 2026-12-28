@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add `QueryBudget`, the `query-budget` middleware, the `QueryBudgetExceeded` event and `QueryBudget::assertMax` to budget, group and report the database queries of Laravel requests.
 - Initial project structure from the factory utility template.
