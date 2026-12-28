@@ -17,5 +17,5 @@ concurrency:
 
 jobs:
   ci:
-    uses: Trysac/factory-ci/.github/workflows/php.yml@cce6fb6395f16b08678abed8ff80d3bf2c9b49c3
+    uses: Trysac/factory-ci/.github/workflows/php.yml@v1
     secrets: inherit
